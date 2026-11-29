@@ -29,14 +29,13 @@ spec:
         TZ: Europe/Madrid
         credentials:
             minio:
-                accessKey: ${S3_PVC_ACCESSKEY}
-                bucket: backup
-                encrKey: ${S3_PVC_ENCRYPTKEY}
-                name: minio
-                path: ""
-                secretKey: ${S3_PVC_SECRETKEY}
                 type: s3
                 url: ${S3_PVC_URL}
+                bucket: backup
+                path: ""
+                accessKey: ${S3_PVC_ACCESSKEY}
+                secretKey: ${S3_PVC_SECRETKEY}
+                encrKey: ${S3_PVC_ENCRYPTKEY}
         ingress:
             main:
                 enabled: true
@@ -71,9 +70,9 @@ spec:
                       type: restic
                       credentials: minio
                       dest:
-                        enabled: true
+                          enabled: true
                       src:
-                        enabled: true
+                          enabled: true
             data:
                 enabled: true
                 mountPath: /data
@@ -83,9 +82,9 @@ spec:
                       type: restic
                       credentials: minio
                       dest:
-                        enabled: true
+                          enabled: true
                       src:
-                        enabled: true
+                          enabled: true
         release_name: actualserver
 
         # Add extra Env variables not supported by Truecharts.
@@ -106,4 +105,4 @@ spec:
                     hostAliases:
                         - ip: ${NGINX_EXTERNAL_IP}
                           hostnames:
-                            - "auth.${DOMAIN_0}"
+                              - "auth.${DOMAIN_0}"

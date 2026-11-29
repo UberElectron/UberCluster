@@ -30,14 +30,13 @@ spec:
     TZ: Europe/Madrid
     credentials:
       minio:
-        name: minio
         type: s3
+        url: ${S3_PVC_URL}
         bucket: backup
         path: ""
-        url: ${S3_PVC_URL}
         accessKey: ${S3_PVC_ACCESSKEY}
-        encrKey: ${S3_PVC_ENCRYPTKEY}
         secretKey: ${S3_PVC_SECRETKEY}
+        encrKey: ${S3_PVC_ENCRYPTKEY}
     ingress:
       main:
         enabled: true
@@ -80,9 +79,9 @@ spec:
                 HBOX_OIDC_BUTTON_TEXT: "Sign in with Authelia"
                 HBOX_OPTIONS_ALLOW_LOCAL_LOGIN: false # Disable local login. Only allow login with OIDC.
 
-                # Required. Server-side secret HMAC-keyed into stored API key hashes; 
-                # the binary refuses to start if this is shorter than 32 bytes. 
-                # Generate with openssl rand -base64 48. 
+                # Required. Server-side secret HMAC-keyed into stored API key hashes;
+                # the binary refuses to start if this is shorter than 32 bytes.
+                # Generate with openssl rand -base64 48.
                 # Must stay stable across restarts — rotating it invalidates every issued API key.
                 HBOX_AUTH_API_KEY_PEPPER: ${HBOX_AUTH_API_KEY_PEPPER}
           # The pod need to resolve auth url so it can get "auth.domain.tld/.well-known/openid-configuration" values.

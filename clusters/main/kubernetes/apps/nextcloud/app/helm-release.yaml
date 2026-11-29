@@ -38,10 +38,9 @@ spec:
                     credentials: minioCNPG
                     retentionPolicy: "14d"
                 recovery:
-                    enabled: true
-                    revision: "4"
-                    credentials: minioCNPG
                     method: object_store
+                    credentials: minioCNPG
+                    revision: "4"
                 cluster:
                     instances: 2
                     singleNode: true
@@ -57,32 +56,29 @@ spec:
                 pgVersion: 15
         credentials:
             backblaze:
-                accessKey: ${S3_BACKBLAZE_ACCESSKEY}
-                bucket: ${S3_BACKBLAZE_BUCKET}
-                encrKey: ${S3_BACKBLAZE_ENCRYPTKEY}
-                name: backblaze
-                path: ""
-                secretKey: ${S3_BACKBLAZE_SECRETKEY}
                 type: s3
                 url: ${S3_BACKBLAZE_URL}
-            minio:
-                accessKey: ${S3_PVC_ACCESSKEY}
-                bucket: backup
-                encrKey: ${S3_PVC_ENCRYPTKEY}
-                name: minio
+                bucket: ${S3_BACKBLAZE_BUCKET}
                 path: ""
-                secretKey: ${S3_PVC_SECRETKEY}
+                accessKey: ${S3_BACKBLAZE_ACCESSKEY}
+                secretKey: ${S3_BACKBLAZE_SECRETKEY}
+                encrKey: ${S3_BACKBLAZE_ENCRYPTKEY}
+            minio:
                 type: s3
                 url: ${S3_PVC_URL}
+                bucket: backup
+                path: ""
+                accessKey: ${S3_PVC_ACCESSKEY}
+                secretKey: ${S3_PVC_SECRETKEY}
+                encrKey: ${S3_PVC_ENCRYPTKEY}
             minioCNPG:
-                name: minioCNPG
+                type: s3
                 url: ${S3_CNPG_MINIO_URL}
                 bucket: ${S3_CNPG_MINIO_BUCKET}
-                encrKey: ${S3_CNPG_MINIO_ENCRYPTKEY}
                 path: ""
                 accessKey: ${S3_CNPG_MINIO_ACCESSKEY}
                 secretKey: ${S3_CNPG_MINIO_SECRETKEY}
-                type: s3
+                encrKey: ${S3_CNPG_MINIO_ENCRYPTKEY}
         ingress:
             main:
                 enabled: true
@@ -90,8 +86,8 @@ spec:
                 hosts:
                     - host: nextcloud.${DOMAIN_0}
                       paths:
-                        - path: /
-                          pathType: Prefix
+                          - path: /
+                            pathType: Prefix
                       # Paths readded for error on "nextcloud.ingressInjector" fixed on https://github.com/truecharts/public/pull/25447
                 integrations:
                     certManager:
@@ -148,13 +144,13 @@ spec:
                 readOnly: false
                 storageClass: ""
                 volsync:
-                    - name: config 
+                    - name: config
                       type: restic
                       credentials: minio
                       dest:
-                        enabled: true
+                          enabled: true
                       src:
-                        enabled: true
+                          enabled: true
             data:
                 enabled: true
                 path: /mnt/MainPool/ServerData/NextCloudUserFiles
@@ -166,11 +162,11 @@ spec:
                 readOnly: false
                 storageClass: ""
                 volsync:
-                    - name: html 
+                    - name: html
                       type: restic
                       credentials: minio
                       dest:
-                        enabled: true
+                          enabled: true
                       src:
-                        enabled: true
+                          enabled: true
         release_name: nextcloud

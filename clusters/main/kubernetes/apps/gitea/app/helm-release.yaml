@@ -42,14 +42,13 @@ spec:
             main:
                 backups:
                     enabled: true
-                    revision: "5"
                     credentials: minioCNPG
+                    revision: "5"
                     retentionPolicy: "30d"
                 recovery:
-                    enabled: true
-                    revision: "4"
-                    credentials: minioCNPG
                     method: object_store
+                    credentials: minioCNPG
+                    revision: "4"
                 cluster:
                     instances: 2
                     singleNode: true
@@ -70,32 +69,29 @@ spec:
             nodeIP: ${VIP}
         credentials:
             backblaze:
-                accessKey: ${S3_BACKBLAZE_ACCESSKEY}
-                bucket: ${S3_BACKBLAZE_BUCKET}
-                encrKey: ${S3_BACKBLAZE_ENCRYPTKEY}
-                name: backblaze
-                path: ""
-                secretKey: ${S3_BACKBLAZE_SECRETKEY}
                 type: s3
                 url: ${S3_BACKBLAZE_URL}
+                bucket: ${S3_BACKBLAZE_BUCKET}
+                path: ""
+                accessKey: ${S3_BACKBLAZE_ACCESSKEY}
+                secretKey: ${S3_BACKBLAZE_SECRETKEY}
+                encrKey: ${S3_BACKBLAZE_ENCRYPTKEY}
             minio:
-                name: minio
+                type: s3
                 url: ${S3_PVC_URL}
                 bucket: backup
-                encrKey: ${S3_PVC_ENCRYPTKEY}
                 path: ""
                 accessKey: ${S3_PVC_ACCESSKEY}
                 secretKey: ${S3_PVC_SECRETKEY}
-                type: s3
+                encrKey: ${S3_PVC_ENCRYPTKEY}
             minioCNPG:
-                name: minioCNPG
+                type: s3
                 url: ${S3_CNPG_MINIO_URL}
                 bucket: ${S3_CNPG_MINIO_BUCKET}
-                encrKey: ${S3_CNPG_MINIO_ENCRYPTKEY}
                 path: ""
                 accessKey: ${S3_CNPG_MINIO_ACCESSKEY}
                 secretKey: ${S3_CNPG_MINIO_SECRETKEY}
-                type: s3
+                encrKey: ${S3_CNPG_MINIO_ENCRYPTKEY}
         customConfig:
             - keys:
                   - name: DISABLE_REGISTRATION
