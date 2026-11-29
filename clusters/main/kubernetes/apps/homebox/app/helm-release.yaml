@@ -1,3 +1,4 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/trueforge-org/truecharts/refs/heads/master/charts/stable/homebox/values.schema.json
 apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
 metadata:
@@ -37,6 +38,14 @@ spec:
         accessKey: ${S3_PVC_ACCESSKEY}
         secretKey: ${S3_PVC_SECRETKEY}
         encrKey: ${S3_PVC_ENCRYPTKEY}
+      minioCNPG:
+        type: s3
+        url: ${S3_CNPG_MINIO_URL}
+        bucket: ${S3_CNPG_MINIO_BUCKET}
+        path: ""
+        accessKey: ${S3_CNPG_MINIO_ACCESSKEY}
+        secretKey: ${S3_CNPG_MINIO_SECRETKEY}
+        encrKey: ${S3_CNPG_MINIO_ENCRYPTKEY}
     ingress:
       main:
         enabled: true
@@ -64,6 +73,24 @@ spec:
             src:
               enabled: false
 
+    cnpg:
+      main:
+        cluster:
+          singleNode: true
+        # mode: recovery   # Set to 'recovery' when recovery from S3, also change the revisions
+        backups:
+          enabled: true
+          credentials: minioCNPG
+          retentionPolicy: "14d"
+          # revision: "1"
+        recovery:
+          credentials: minioCNPG
+          # revision: ""
+
+    # Homebox config
+    homebox:
+      allow_registration: false
+
     # Add extra Env variables not supported by Truecharts.
     workload:
       main:
@@ -89,6 +116,3 @@ spec:
             - ip: ${NGINX_EXTERNAL_IP}
               hostnames:
                 - "auth.${DOMAIN_0}"
-    # Homebox config
-    homebox:
-      allow_registration: false

@@ -38,6 +38,14 @@ spec:
         accessKey: ${S3_PVC_ACCESSKEY}
         secretKey: ${S3_PVC_SECRETKEY}
         encrKey: ${S3_PVC_ENCRYPTKEY}
+      minioCNPG:
+        type: s3
+        url: ${S3_CNPG_MINIO_URL}
+        bucket: ${S3_CNPG_MINIO_BUCKET}
+        path: ""
+        accessKey: ${S3_CNPG_MINIO_ACCESSKEY}
+        secretKey: ${S3_CNPG_MINIO_SECRETKEY}
+        encrKey: ${S3_CNPG_MINIO_ENCRYPTKEY}
     ingress:
       main:
         enabled: true
@@ -102,10 +110,10 @@ spec:
           singleNode: true
         # mode: recovery   # Set to 'recovery' when recovery from S3, also change the revisions
         backups:
-          enabled: false
-          credentials: minio
+          enabled: true
+          credentials: minioCNPG
           retentionPolicy: "14d"
           # revision: "1"
         recovery:
-          credentials: minio
+          credentials: minioCNPG
           # revision: ""

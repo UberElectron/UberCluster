@@ -47,16 +47,15 @@ spec:
         cnpg:
             main:
                 enabled: true
-                hibernate: false
                 #mode: recovery
                 cluster:
                     singleNode: true
                 backups:
+                    enabled: true
                     credentials: minioCNPG
                     retentionPolicy: "14d"
                 recovery:
                     credentials: minioCNPG
-                    method: object_store
         ingress:
             main:
                 enabled: true
