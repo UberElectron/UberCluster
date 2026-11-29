@@ -1,65 +1,70 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/trueforge-org/truecharts/refs/heads/master/charts/stable/watcharr/values.schema.json
 apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
 metadata:
-    name: watcharr
-    namespace: watcharr
+  name: watcharr
+  namespace: watcharr
 spec:
-    interval: 15m
-    chart:
-        spec:
-            chart: watcharr
-            version: 12.3.0
-            sourceRef:
-                kind: HelmRepository
-                name: truecharts
-                namespace: flux-system
-    releaseName: watcharr
-    timeout: 10m
-    maxHistory: 3
-    install:
-        createNamespace: true
-        remediation:
-            retries: 3
-    upgrade:
-        cleanupOnFail: true
-        remediation:
-            retries: 3
-    uninstall:
-        keepHistory: false
-    values:
-        TZ: Europe/Madrid
-        release_name: watcharr
-        credentials:
-            minio:
-                type: s3
-                url: ${S3_PVC_URL}
-                bucket: backup
-                path: ""
-                accessKey: ${S3_PVC_ACCESSKEY}
-                secretKey: ${S3_PVC_SECRETKEY}
-                encrKey: ${S3_PVC_ENCRYPTKEY}
-        ingress:
-            main:
-                enabled: true
-                ingressClassName: internal
-                hosts:
-                    - host: watcharr.${DOMAIN_0}
-                integrations:
-                    certManager:
-                        enabled: true
-                        certificateIssuer: domain-0-le-prod
-                    traefik:
-                        enabled: false
-        persistence:
-            data:
-                enabled: true
-                mountPath: "/data"
-                readOnly: false
-                volsync:
-                    - name: data
-                      type: restic
-                      credentials: minio
-                      dest:
-                          enabled: true
-                      src:
-                          enabled: true
+  interval: 15m
+  chart:
+    spec:
+      chart: watcharr
+      version: 13.0.0
+      sourceRef:
+        kind: HelmRepository
+        name: truecharts
+        namespace: flux-system
+  releaseName: watcharr
+  timeout: 10m
+  maxHistory: 3
+  install:
+    createNamespace: true
+    remediation:
+      retries: 3
+  upgrade:
+    cleanupOnFail: true
+    remediation:
+      retries: 3
+  uninstall:
+    keepHistory: false
+  values:
+    TZ: Europe/Madrid
+    release_name: watcharr
+    credentials:
+      minio:
+        type: s3
+        url: ${S3_PVC_URL}
+        bucket: backup
+        path: ""
+        accessKey: ${S3_PVC_ACCESSKEY}
+        secretKey: ${S3_PVC_SECRETKEY}
+        encrKey: ${S3_PVC_ENCRYPTKEY}
+    ingress:
+      main:
+        enabled: true
+        ingressClassName: internal
+        hosts:
+          - host: watcharr.${DOMAIN_0}
+        integrations:
+          certManager:
+            enabled: true
+            certificateIssuer: domain-0-le-prod
+          traefik:
+            enabled: false
+    persistence:
+      data:
+        enabled: true
+        mountPath: "/data"
+        readOnly: false
+        volsync:
+          - name: data
+            type: restic
+            credentials: minio
+            dest:
+              enabled: true
+            src:
+              enabled: true
+
+    watcharr:
+      # -- Must be changed. JWT signing secret.
+      jwtSecret: ${WATCHARR_JWT_SECRET}

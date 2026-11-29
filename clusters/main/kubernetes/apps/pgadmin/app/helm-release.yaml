@@ -1,3 +1,4 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/trueforge-org/truecharts/refs/heads/master/charts/stable/pgadmin/values.schema.json
 apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
 metadata:
@@ -8,7 +9,7 @@ spec:
   chart:
     spec:
       chart: pgadmin
-      version: 21.2.4
+      version: 22.0.0
       sourceRef:
         kind: HelmRepository
         name: truecharts
@@ -68,5 +69,17 @@ spec:
           containers:
             main:
               env:
-                PGADMIN_DEFAULT_EMAIL: ${PGADMIN_ADMIN_EMAIL}
-                PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_ADMIN_PASSWORD}
+                PGADMIN_DEFAULT_EMAIL:
+                  secretKeyRef:
+                    name: env-secrets
+                    key: PGADMIN_EMAIL
+                PGADMIN_DEFAULT_PASSWORD:
+                  secretKeyRef:
+                    name: env-secrets
+                    key: PGADMIN_PASSWORD
+    secret:
+      env-secrets:
+        enabled: true
+        data:
+          PGADMIN_EMAIL: ${PGADMIN_ADMIN_EMAIL}
+          PGADMIN_PASSWORD: ${PGADMIN_ADMIN_PASSWORD}
