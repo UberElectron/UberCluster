@@ -68,3 +68,4 @@ spec:
     watcharr:
       # -- Must be changed. JWT signing secret.
       jwtSecret: ${WATCHARR_JWT_SECRET}
+      signup_enabled: false
