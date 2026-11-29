@@ -50,7 +50,6 @@ spec:
                     credentials: minioCNPG
                     revision: "4"
                 cluster:
-                    instances: 2
                     singleNode: true
                 database: gitea
                 user: gitea
