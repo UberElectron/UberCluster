@@ -146,6 +146,8 @@ spec:
           pgVersion: 15
           cluster:
             singleNode: true
+          depconfig:
+            password: ${NEXTCLOUD_CNPG_PASSWORD}
           mode: recovery
           backups:
             enabled: true
