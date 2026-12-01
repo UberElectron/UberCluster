@@ -125,7 +125,7 @@ spec:
     dependencies:
       postgresql:
         operator:
-          pgVersion: 15
+          pgVersion: 16
           cluster:
             singleNode: true
           mode: recovery
