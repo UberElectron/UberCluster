@@ -1,157 +1,138 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/trueforge-org/websites/refs/heads/main/truecharts/public/schemas/common/32.8.5.schema.json
 apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
 metadata:
-    name: gitea
-    namespace: gitea
+  name: gitea
+  namespace: gitea
 spec:
-    interval: 15m
-    chart:
-        spec:
-            chart: gitea
-            version: 27.5.1
-            sourceRef:
-                kind: HelmRepository
-                name: truecharts
-                namespace: flux-system
-    releaseName: gitea
-    timeout: 15m
-    maxHistory: 3
-    install:
-        createNamespace: true
-        remediation:
-            retries: 3
-    upgrade:
-        cleanupOnFail: true
-        remediation:
-            retries: 3
-    uninstall:
-        keepHistory: false
-    values:
-        TZ: Europe/Madrid
-        podOptions:
-            hostUsers: true
-        # --  memcached dependency settings
-        memcached:
-            podOptions:
-                hostUsers: true
-        admin:
-            email: ${GITEA_ADMIN_EMAIL}
-            password: ${GITEA_ADMIN_PASS}
-            username: ${GITEA_ADMIN_USERNAME}
-        cnpg:
-            main:
-                backups:
-                    enabled: true
-                    credentials: minioCNPG
-                    revision: "5"
-                    retentionPolicy: "30d"
-                recovery:
-                    method: object_store
-                    credentials: minioCNPG
-                    revision: "4"
-                cluster:
-                    singleNode: true
-                database: gitea
-                user: gitea
-                enabled: true
-                hibernate: false
-                mode: recovery
-                monitoring:
-                    disableDefaultQueries: false
-                    enablePodMonitor: true
-                password: PLACEHOLDERPASSWORD
-                pgVersion: 15
-        config:
-            ALLOWED_HOST_LIST: 127.0.0.1
-            APP_NAME: Gitea
-            RUN_MODE: prod
-            nodeIP: ${VIP}
-        credentials:
-            backblaze:
-                type: s3
-                url: ${S3_BACKBLAZE_URL}
-                bucket: ${S3_BACKBLAZE_BUCKET}
-                path: ""
-                accessKey: ${S3_BACKBLAZE_ACCESSKEY}
-                secretKey: ${S3_BACKBLAZE_SECRETKEY}
-                encrKey: ${S3_BACKBLAZE_ENCRYPTKEY}
-            minio:
-                type: s3
-                url: ${S3_PVC_URL}
-                bucket: backup
-                path: ""
-                accessKey: ${S3_PVC_ACCESSKEY}
-                secretKey: ${S3_PVC_SECRETKEY}
-                encrKey: ${S3_PVC_ENCRYPTKEY}
-            minioCNPG:
-                type: s3
-                url: ${S3_CNPG_MINIO_URL}
-                bucket: ${S3_CNPG_MINIO_BUCKET}
-                path: ""
-                accessKey: ${S3_CNPG_MINIO_ACCESSKEY}
-                secretKey: ${S3_CNPG_MINIO_SECRETKEY}
-                encrKey: ${S3_CNPG_MINIO_ENCRYPTKEY}
-        customConfig:
-            - keys:
-                  - name: DISABLE_REGISTRATION
-                    value: "true"
-              name: service
-            - keys:
-                  - name: ENABLED
-                    value: "true"
-                  - name: SMTP_ADDR
-                    value: ${SMTP_ADDR}
-                  - name: SMTP_PORT
-                    value: ${SMTP_PORT}
-                  - name: FROM
-                    value: ${GITEA_MAILER_FROM}
-                  - name: USER
-                    value: ${SMTP_USER}
-                  - name: PASSWD
-                    value: ${SMTP_PASSWD}
-              name: mailer
-            - keys:
-                  - name: SSH_DOMAIN
-                    value: "giteassh.${DOMAIN_0}"
-              name: server
-        ingress:
-            main:
-                enabled: true
-                ingressClassName: external
-                hosts:
-                    - host: gitea.${DOMAIN_0}
-                integrations:
-                    certManager:
-                        enabled: true
-                        certificateIssuer: domain-0-le-prod
-                    traefik:
-                        enabled: false
-        persistence:
-            data:
-                enabled: true
-                mountPath: /data
-                readOnly: false
-                storageClass: ""
-                targetSelectAll: true
-                volsync:
-                    - name: app
-                      type: restic
-                      credentials: minio
-                      dest:
-                          enabled: true
-                      src:
-                          enabled: true
-        release_name: gitea
-        service:
-            ssh:
-                enabled: true
-                type: LoadBalancer
-                loadBalancerIP: ${GITEA_SSH_IP}
-                integrations:
-                    metallb:
-                        enabled: true
-                ports:
-                    ssh:
-                        enabled: true
-                        port: 2222
-                        targetPort: 2222
+  interval: 15m
+  chart:
+    spec:
+      chart: gitea
+      version: 28.0.0
+      sourceRef:
+        kind: HelmRepository
+        name: truecharts
+        namespace: flux-system
+  releaseName: gitea
+  timeout: 15m
+  maxHistory: 3
+  install:
+    createNamespace: true
+    remediation:
+      retries: 3
+  upgrade:
+    cleanupOnFail: true
+    remediation:
+      retries: 3
+  uninstall:
+    keepHistory: false
+  values:
+    TZ: Europe/Madrid
+    credentials:
+      backblaze:
+        type: s3
+        url: ${S3_BACKBLAZE_URL}
+        bucket: ${S3_BACKBLAZE_BUCKET}
+        path: ""
+        accessKey: ${S3_BACKBLAZE_ACCESSKEY}
+        secretKey: ${S3_BACKBLAZE_SECRETKEY}
+        encrKey: ${S3_BACKBLAZE_ENCRYPTKEY}
+      minio:
+        type: s3
+        url: ${S3_PVC_URL}
+        bucket: backup
+        path: ""
+        accessKey: ${S3_PVC_ACCESSKEY}
+        secretKey: ${S3_PVC_SECRETKEY}
+        encrKey: ${S3_PVC_ENCRYPTKEY}
+      minioCNPG:
+        type: s3
+        url: ${S3_CNPG_MINIO_URL}
+        bucket: ${S3_CNPG_MINIO_BUCKET}
+        path: ""
+        accessKey: ${S3_CNPG_MINIO_ACCESSKEY}
+        secretKey: ${S3_CNPG_MINIO_SECRETKEY}
+        encrKey: ${S3_CNPG_MINIO_ENCRYPTKEY}
+    admin:
+      email: ${GITEA_ADMIN_EMAIL}
+      password: ${GITEA_ADMIN_PASS}
+      username: ${GITEA_ADMIN_USERNAME}
+    config:
+      ALLOWED_HOST_LIST: 127.0.0.1
+      APP_NAME: "UberNetwork - Gitea"
+      RUN_MODE: prod
+      nodeIP: ${VIP}
+    customConfig:
+      - keys:
+          - name: DISABLE_REGISTRATION
+            value: "true"
+        name: service
+      - keys:
+          - name: ENABLED
+            value: "true"
+          - name: SMTP_ADDR
+            value: ${SMTP_ADDR}
+          - name: SMTP_PORT
+            value: ${SMTP_PORT}
+          - name: FROM
+            value: ${GITEA_MAILER_FROM}
+          - name: USER
+            value: ${SMTP_USER}
+          - name: PASSWD
+            value: ${SMTP_PASSWD}
+        name: mailer
+      - keys:
+          - name: SSH_DOMAIN
+            value: "giteassh.${DOMAIN_0}"
+        name: server
+    ingress:
+      main:
+        enabled: true
+        ingressClassName: external
+        hosts:
+          - host: gitea.${DOMAIN_0}
+        integrations:
+          certManager:
+            enabled: true
+            certificateIssuer: domain-0-le-prod
+          traefik:
+            enabled: false
+    service:
+      ssh:
+        enabled: true
+        type: LoadBalancer
+        loadBalancerIP: ${GITEA_SSH_IP}
+        integrations:
+          metallb:
+            enabled: true
+        ports:
+          ssh:
+            enabled: true
+            port: 2222
+            targetPort: 2222
+    persistence:
+      data:
+        volsync:
+          - name: app
+            type: restic
+            credentials: minio
+            dest:
+              enabled: true
+            src:
+              enabled: true
+
+    dependencies:
+      postgresql:
+        operator:
+          pgVersion: 15
+          cluster:
+            singleNode: true
+          mode: recovery
+          backups:
+            enabled: true
+            credentials: minioCNPG
+            retentionPolicy: "30d"
+          recovery:
+            credentials: minioCNPG
+            revision: "5"
