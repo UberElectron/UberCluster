@@ -142,12 +142,12 @@ spec:
 
     dependencies:
       postgresql:
+        depconfig:
+          password: ${NEXTCLOUD_CNPG_PASSWORD}
         operator:
           pgVersion: 15
           cluster:
             singleNode: true
-          depconfig:
-            password: ${NEXTCLOUD_CNPG_PASSWORD}
           mode: recovery
           backups:
             enabled: true
