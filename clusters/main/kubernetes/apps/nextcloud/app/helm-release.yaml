@@ -1,171 +1,156 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/trueforge-org/websites/refs/heads/main/truecharts/public/schemas/common/32.8.5.schema.json
 apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
 metadata:
-    name: nextcloud
-    namespace: nextcloud
+  name: nextcloud
+  namespace: nextcloud
 spec:
-    interval: 15m
-    chart:
-        spec:
-            chart: nextcloud
-            version: 49.2.15
-            sourceRef:
-                kind: HelmRepository
-                name: truecharts
-                namespace: flux-system
-    releaseName: nextcloud
-    timeout: 20m
-    maxHistory: 3
-    install:
-        createNamespace: true
-        remediation:
-            retries: 3
-    upgrade:
-        cleanupOnFail: true
-        remediation:
-            retries: 3
-    uninstall:
-        keepHistory: false
-    values:
-        TZ: Europe/Madrid
-        podOptions:
-            hostUsers: true
-        cnpg:
-            main:
-                backups:
-                    enabled: true
-                    revision: "5"
-                    credentials: minioCNPG
-                    retentionPolicy: "14d"
-                recovery:
-                    method: object_store
-                    credentials: minioCNPG
-                    revision: "4"
-                cluster:
-                    singleNode: true
-                database: nextcloud
-                user: nextcloud
-                enabled: true
-                hibernate: false
-                mode: recovery
-                monitoring:
-                    disableDefaultQueries: false
-                    enablePodMonitor: true
-                password: C9grZXZSDDQkY39o71Ass6muNq6YqN0n7isCqzbY9cww5Cy4YfZSOtyCCpswcR
-                pgVersion: 15
-        credentials:
-            backblaze:
-                type: s3
-                url: ${S3_BACKBLAZE_URL}
-                bucket: ${S3_BACKBLAZE_BUCKET}
-                path: ""
-                accessKey: ${S3_BACKBLAZE_ACCESSKEY}
-                secretKey: ${S3_BACKBLAZE_SECRETKEY}
-                encrKey: ${S3_BACKBLAZE_ENCRYPTKEY}
-            minio:
-                type: s3
-                url: ${S3_PVC_URL}
-                bucket: backup
-                path: ""
-                accessKey: ${S3_PVC_ACCESSKEY}
-                secretKey: ${S3_PVC_SECRETKEY}
-                encrKey: ${S3_PVC_ENCRYPTKEY}
-            minioCNPG:
-                type: s3
-                url: ${S3_CNPG_MINIO_URL}
-                bucket: ${S3_CNPG_MINIO_BUCKET}
-                path: ""
-                accessKey: ${S3_CNPG_MINIO_ACCESSKEY}
-                secretKey: ${S3_CNPG_MINIO_SECRETKEY}
-                encrKey: ${S3_CNPG_MINIO_ENCRYPTKEY}
-        ingress:
-            main:
-                enabled: true
-                ingressClassName: external
-                hosts:
-                    - host: nextcloud.${DOMAIN_0}
-                      paths:
-                          - path: /
-                            pathType: Prefix
-                      # Paths readded for error on "nextcloud.ingressInjector" fixed on https://github.com/truecharts/public/pull/25447
-                integrations:
-                    certManager:
-                        enabled: true
-                        certificateIssuer: domain-0-le-prod
-                    traefik:
-                        enabled: false
-                required: true
-        metrics:
-            main:
-                enabled: false
-        nextcloud:
-            clamav:
-                enabled: true
-                file_max_size: -1
-                infected_action: only_log
-            collabora:
-                enabled: true
-                username: ${NEXTCLOUD_COLLABORA_ADMIN_USER}
-                password: ${NEXTCLOUD_COLLABORA_ADMIN_PASS}
-            credentials:
-                initialAdminPassword: ${NEXTCLOUD_ADMIN_PASS}
-                initialAdminUser: ${NEXTCLOUD_ADMIN_USER}
-            expirations:
-                activity_expire_days: 90
-                trash_retention_obligation: auto
-                versions_retention_obligation: auto
-            files:
-                shared_folder_name: Shared
-            general:
-                accessIP: ${NGINX_EXTERNAL_IP}
-                default_phone_region: ES
-            notify_push:
-                enabled: true
-            php:
-                memory_limit: 4G
-                upload_limit: 20G
-            previews:
-                cron: true
-                enabled: true
-                imaginary: true
-                providers:
-                    - GIF
-                    - JPEG
-                    - MarkDown
-                    - MP3
-                    - OpenDocument
-                    - PNG
-                    - TXT
-                    - PDF
-        persistence:
-            config:
-                enabled: true
-                readOnly: false
-                storageClass: ""
-                volsync:
-                    - name: config
-                      type: restic
-                      credentials: minio
-                      dest:
-                          enabled: true
-                      src:
-                          enabled: true
-            data:
-                enabled: true
-                path: /mnt/MainPool/ServerData/NextCloudUserFiles
-                readOnly: false
-                server: ${TRUENAS_IP}
-                type: nfs
-            html:
-                enabled: true
-                readOnly: false
-                storageClass: ""
-                volsync:
-                    - name: html
-                      type: restic
-                      credentials: minio
-                      dest:
-                          enabled: true
-                      src:
-                          enabled: true
-        release_name: nextcloud
+  interval: 15m
+  chart:
+    spec:
+      chart: nextcloud
+      version: 49.2.15
+      sourceRef:
+        kind: HelmRepository
+        name: truecharts
+        namespace: flux-system
+  releaseName: nextcloud
+  timeout: 20m
+  maxHistory: 3
+  install:
+    createNamespace: true
+    remediation:
+      retries: 3
+  upgrade:
+    cleanupOnFail: true
+    remediation:
+      retries: 3
+  uninstall:
+    keepHistory: false
+  values:
+    TZ: Europe/Madrid
+    credentials:
+      backblaze:
+        type: s3
+        url: ${S3_BACKBLAZE_URL}
+        bucket: ${S3_BACKBLAZE_BUCKET}
+        path: ""
+        accessKey: ${S3_BACKBLAZE_ACCESSKEY}
+        secretKey: ${S3_BACKBLAZE_SECRETKEY}
+        encrKey: ${S3_BACKBLAZE_ENCRYPTKEY}
+      minio:
+        type: s3
+        url: ${S3_PVC_URL}
+        bucket: backup
+        path: ""
+        accessKey: ${S3_PVC_ACCESSKEY}
+        secretKey: ${S3_PVC_SECRETKEY}
+        encrKey: ${S3_PVC_ENCRYPTKEY}
+      minioCNPG:
+        type: s3
+        url: ${S3_CNPG_MINIO_URL}
+        bucket: ${S3_CNPG_MINIO_BUCKET}
+        path: ""
+        accessKey: ${S3_CNPG_MINIO_ACCESSKEY}
+        secretKey: ${S3_CNPG_MINIO_SECRETKEY}
+        encrKey: ${S3_CNPG_MINIO_ENCRYPTKEY}
+    nextcloud:
+      clamav:
+        enabled: true
+        file_max_size: -1
+        infected_action: only_log
+      collabora:
+        enabled: true
+        username: ${NEXTCLOUD_COLLABORA_ADMIN_USER}
+        password: ${NEXTCLOUD_COLLABORA_ADMIN_PASS}
+      credentials:
+        initialAdminPassword: ${NEXTCLOUD_ADMIN_PASS}
+        initialAdminUser: ${NEXTCLOUD_ADMIN_USER}
+      expirations:
+        activity_expire_days: 90
+        trash_retention_obligation: auto
+        versions_retention_obligation: auto
+      files:
+        shared_folder_name: Shared
+      general:
+        accessIP: ${NGINX_EXTERNAL_IP}
+        default_phone_region: ES
+      notify_push:
+        enabled: true
+      php:
+        memory_limit: 4G
+        upload_limit: 20G
+      previews:
+        enabled: true
+        imaginary: true
+        cron: true
+        providers:
+          - PNG
+          - JPEG
+          - GIF
+          - MarkDown
+          - MP3
+          - OpenDocument
+          - TXT
+          - PDF
+
+    ingress:
+      main:
+        enabled: true
+        ingressClassName: external
+        hosts:
+          - host: nextcloud.${DOMAIN_0}
+            paths:
+              - path: /
+                pathType: Prefix
+            # Paths readded for error on "nextcloud.ingressInjector" fixed on https://github.com/truecharts/public/pull/25447
+        integrations:
+          certManager:
+            enabled: true
+            certificateIssuer: domain-0-le-prod
+          traefik:
+            enabled: false
+        required: true
+    metrics:
+      main:
+        enabled: false
+    persistence:
+      config:
+        volsync:
+          - name: config
+            type: restic
+            credentials: minio
+            dest:
+              enabled: true
+            src:
+              enabled: true
+      data:
+        enabled: true
+        type: nfs
+        server: ${TRUENAS_IP}
+        path: /mnt/MainPool/ServerData/NextCloudUserFiles
+        readOnly: false
+      html:
+        volsync:
+          - name: html
+            type: restic
+            credentials: minio
+            dest:
+              enabled: true
+            src:
+              enabled: true
+
+    dependencies:
+      postgresql:
+        operator:
+          pgVersion: 15
+          cluster:
+            singleNode: true
+          mode: recovery
+          backups:
+            enabled: true
+            credentials: minioCNPG
+            retentionPolicy: "14d"
+          recovery:
+            credentials: minioCNPG
+            revision: "5"
