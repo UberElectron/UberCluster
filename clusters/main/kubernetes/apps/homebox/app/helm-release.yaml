@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://raw.githubusercontent.com/trueforge-org/truecharts/refs/heads/master/charts/stable/homebox/values.schema.json
+# yaml-language-server: $schema=https://raw.githubusercontent.com/trueforge-org/websites/refs/heads/main/truecharts/public/schemas/common/32.8.5.schema.json
 apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
 metadata:
@@ -9,7 +9,7 @@ spec:
   chart:
     spec:
       chart: homebox
-      version: 12.2.4
+      version: 13.0.0
       sourceRef:
         kind: HelmRepository
         name: truecharts
@@ -73,19 +73,19 @@ spec:
             src:
               enabled: false
 
-    cnpg:
-      main:
-        cluster:
-          singleNode: true
-        # mode: recovery   # Set to 'recovery' when recovery from S3, also change the revisions
-        backups:
-          enabled: true
-          credentials: minioCNPG
-          retentionPolicy: "14d"
-          # revision: "1"
-        recovery:
-          credentials: minioCNPG
-          # revision: ""
+    dependencies:
+      postgresql:
+        operator:
+          pgVersion: 16
+          cluster:
+            singleNode: true
+          mode: recovery
+          backups:
+            enabled: true
+            credentials: minioCNPG
+            retentionPolicy: "14d"
+          recovery:
+            credentials: minioCNPG
 
     # Homebox config
     homebox:
@@ -101,8 +101,14 @@ spec:
                 # OIDC Config
                 HBOX_OIDC_ENABLED: true
                 HBOX_OIDC_ISSUER_URL: "https://auth.${DOMAIN_0}"
-                HBOX_OIDC_CLIENT_ID: ${AUTHELIA_CLIENT_HOMEBOX_CLIENTID}
-                HBOX_OIDC_CLIENT_SECRET: ${AUTHELIA_CLIENT_HOMEBOX_SECRET}
+                HBOX_OIDC_CLIENT_ID:
+                  secretKeyRef:
+                    name: env-secrets
+                    key: HBOX_AUTHELIA_CLIENTID
+                HBOX_OIDC_CLIENT_SECRET:
+                  secretKeyRef:
+                    name: env-secrets
+                    key: HBOX_AUTHELIA_CLIENTSECRET
                 HBOX_OIDC_BUTTON_TEXT: "Sign in with Authelia"
                 HBOX_OPTIONS_ALLOW_LOCAL_LOGIN: false # Disable local login. Only allow login with OIDC.
 
@@ -110,9 +116,19 @@ spec:
                 # the binary refuses to start if this is shorter than 32 bytes.
                 # Generate with openssl rand -base64 48.
                 # Must stay stable across restarts — rotating it invalidates every issued API key.
-                HBOX_AUTH_API_KEY_PEPPER: ${HBOX_AUTH_API_KEY_PEPPER}
+                HBOX_AUTH_API_KEY_PEPPER:
+                  secretKeyRef:
+                    name: env-secrets
+                    key: HBOX_AUTH_API_KEY_PEPPER
           # The pod need to resolve auth url so it can get "auth.domain.tld/.well-known/openid-configuration" values.
           hostAliases:
             - ip: ${NGINX_EXTERNAL_IP}
               hostnames:
                 - "auth.${DOMAIN_0}"
+    secret:
+      env-secrets:
+        enabled: true
+        data:
+          HBOX_AUTH_API_KEY_PEPPER: ${HBOX_AUTH_API_KEY_PEPPER}
+          HBOX_AUTHELIA_CLIENTID: ${AUTHELIA_CLIENT_HOMEBOX_CLIENTID}
+          HBOX_AUTHELIA_CLIENTSECRET: ${AUTHELIA_CLIENT_HOMEBOX_SECRET}
