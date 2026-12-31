@@ -101,6 +101,13 @@ data:
                 subject: "group:user_airtrail"
               - policy: "two_factor"
                 subject: "group:app_admin"
+          prusaconnect:
+            default_policy: "deny"
+            rules:
+              - policy: "two_factor"
+                subject: "group:user_prusaconnect"
+              - policy: "two_factor"
+                subject: "group:app_admin"
         clients:
           - client_id: {{ secret "/config/secret/clients_actualserver_client_id" }}
             client_name: "Actual-Budget"
@@ -223,3 +230,15 @@ data:
             grant_types:
               - 'authorization_code'
             token_endpoint_auth_method: "client_secret_post"
+          - client_id: {{ secret "/config/secret/clients_prusaconnect_client_id" }}
+            client_name: "PrusaConnect"
+            client_secret: {{ secret "/config/secret/clients_prusaconnect_client_secret" }}
+            public: false
+            authorization_policy: "prusaconnect"
+            redirect_uris:
+              - "https://prusaconnect.${DOMAIN_0}/api/v1/auth/callback"
+            scopes:
+              - "openid"
+              - "profile"
+              - "groups"
+              - "email"
