@@ -1,66 +1,64 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/trueforge-org/websites/refs/heads/main/truecharts/public/schemas/helm-release/32.15.0.schema.json
 apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
 metadata:
-    name: mongodb
-    namespace: mongodb
+  name: mongodb
+  namespace: mongodb
 spec:
-    interval: 15m
-    chart:
-        spec:
-            chart: mongodb
-            version: 18.1.6
-            sourceRef:
-                kind: HelmRepository
-                name: truecharts
-                namespace: flux-system
-    releaseName: mongodb
-    maxHistory: 3
-    install:
-        createNamespace: true
-        remediation:
-            retries: 3
-    upgrade:
-        cleanupOnFail: true
-        remediation:
-            retries: 3
-    uninstall:
-        keepHistory: false
-    values:
-        TZ: Europe/Madrid
-        credentials:
-            minio:
-                type: s3
-                url: ${S3_PVC_URL}
-                bucket: backup
-                path: ""
-                accessKey: ${S3_PVC_ACCESSKEY}
-                secretKey: ${S3_PVC_SECRETKEY}
-                encrKey: ${S3_PVC_ENCRYPTKEY}
+  interval: 15m
+  chart:
+    spec:
+      chart: mongodb
+      version: 19.3.0
+      sourceRef:
+        kind: HelmRepository
+        name: truecharts
+        namespace: flux-system
+  releaseName: mongodb
+  maxHistory: 3
+  install:
+    createNamespace: true
+    remediation:
+      retries: 3
+  upgrade:
+    cleanupOnFail: true
+    remediation:
+      retries: 3
+  uninstall:
+    keepHistory: false
+  values:
+    TZ: Europe/Madrid
+    credentials:
+      minio:
+        type: s3
+        url: ${S3_PVC_URL}
+        bucket: backup
+        path: ""
+        accessKey: ${S3_PVC_ACCESSKEY}
+        secretKey: ${S3_PVC_SECRETKEY}
+        encrKey: ${S3_PVC_ENCRYPTKEY}
+
+    dependencies:
+      mongodb:
+        depconfig:
+          mongodbUsername: "test"
+          mongodbDatabase: "test"
+          password: ${MONGODB_PASS}
+          rootPassword: ${MONGODB_ROOT_PASS}
         persistence:
-            data:
-                enabled: true
-                mountPath: "/bitnami/mongodb"
-                readOnly: false
-                volsync:
-                    - name: data
-                      type: restic
-                      credentials: minio
-                      dest:
-                          enabled: true
-                      src:
-                          enabled: true
+          data:
+            volsync:
+              - name: datanew
+                type: restic
+                credentials: minio
+                src:
+                  enabled: true
+                dest:
+                  enabled: true
         service:
-            main:
-                type: LoadBalancer
-                loadBalancerIP: ${MONGODB_IP}
-                ports:
-                    main:
-                        port: 27017
-                        targetPort: 27017
-                integrations:
-                    metallb:
-                        enabled: true
-        mongodbUsername: "test"
-        mongodbDatabase: "test"
-        password: ${MONGODB_PASS}
-        rootPassword: ${MONGODB_ROOT_PASS}
+          main:
+            type: LoadBalancer
+            loadBalancerIP: ${MONGODB_IP}
+            integrations:
+              metallb:
+                enabled: true
