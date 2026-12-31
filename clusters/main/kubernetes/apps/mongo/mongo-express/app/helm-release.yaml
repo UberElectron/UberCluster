@@ -35,6 +35,10 @@ spec:
             main:
               env:
                 ME_CONFIG_MONGODB_URL: ${MONGODB_ROOT_URL}
+                ME_CONFIG_MONGODB_AUTH_DATABASE: ""
+                ME_CONFIG_MONGODB_AUTH_USERNAME: ""
+                ME_CONFIG_MONGODB_AUTH_PASSWORD: ""
+                ME_CONFIG_BASICAUTH_ENABLED: true
                 ME_CONFIG_BASICAUTH_USERNAME: ${MONGOEXPRESS_BASICAUTH_USER}
                 ME_CONFIG_BASICAUTH_PASSWORD:
                   secretKeyRef:
