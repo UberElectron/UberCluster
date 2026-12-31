@@ -14,3 +14,4 @@ resources:
   - external-adventurelog-front/ks.yaml
   - external-dawarich/ks.yaml
   - external-airtrail/ks.yaml
+  - external-prusa-connect/ks.yaml
