@@ -1,50 +1,59 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/trueforge-org/websites/refs/heads/main/truecharts/public/schemas/helm-release/32.15.0.schema.json
 apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
 metadata:
-    name: mongo-express
-    namespace: mongodb
+  name: mongo-express
+  namespace: mongodb
 spec:
-    interval: 15m
-    chart:
-        spec:
-            chart: mongo-express
-            version: 13.2.5
-            sourceRef:
-                kind: HelmRepository
-                name: truecharts
-                namespace: flux-system
-    releaseName: mongo-express
-    maxHistory: 3
-    install:
-        createNamespace: true
-        remediation:
-            retries: 3
-    upgrade:
-        cleanupOnFail: true
-        remediation:
-            retries: 3
-    uninstall:
-        keepHistory: false
-    values:
-        TZ: Europe/Madrid
-        workload:
+  interval: 15m
+  chart:
+    spec:
+      chart: mongo-express
+      version: 14.3.0
+      sourceRef:
+        kind: HelmRepository
+        name: truecharts
+        namespace: flux-system
+  releaseName: mongo-express
+  maxHistory: 3
+  install:
+    createNamespace: true
+    remediation:
+      retries: 3
+  upgrade:
+    cleanupOnFail: true
+    remediation:
+      retries: 3
+  uninstall:
+    keepHistory: false
+  values:
+    TZ: Europe/Madrid
+    workload:
+      main:
+        podSpec:
+          containers:
             main:
-                podSpec:
-                    containers:
-                        main:
-                            env:
-                                ME_CONFIG_MONGODB_URL: ${MONGODB_ROOT_URL}
-                                ME_CONFIG_BASICAUTH_USERNAME: ${MONGOEXPRESS_BASICAUTH_USER}
-                                ME_CONFIG_BASICAUTH_PASSWORD: ${MONGOEXPRESS_BASICAUTH_PASS}
-        ingress:
-            main:
-                enabled: true
-                ingressClassName: internal
-                hosts:
-                    - host: mongoexpress.${DOMAIN_0}
-                integrations:
-                    certManager:
-                        enabled: true
-                        certificateIssuer: domain-0-le-prod
-                    traefik:
-                        enabled: false
+              env:
+                ME_CONFIG_MONGODB_URL: ${MONGODB_ROOT_URL}
+                ME_CONFIG_BASICAUTH_USERNAME: ${MONGOEXPRESS_BASICAUTH_USER}
+                ME_CONFIG_BASICAUTH_PASSWORD:
+                  secretKeyRef:
+                    name: env-secrets
+                    key: ME_CONFIG_BASICAUTH_PASSWORD
+    ingress:
+      main:
+        enabled: true
+        ingressClassName: internal
+        hosts:
+          - host: mongoexpress.${DOMAIN_0}
+        integrations:
+          certManager:
+            enabled: true
+            certificateIssuer: domain-0-le-prod
+          traefik:
+            enabled: false
+    secret:
+      env-secrets:
+        enabled: true
+        data:
+          ME_CONFIG_BASICAUTH_PASSWORD: ${MONGOEXPRESS_BASICAUTH_PASS}
